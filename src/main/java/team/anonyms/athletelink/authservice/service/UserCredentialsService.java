@@ -14,6 +14,7 @@ import team.anonyms.athletelink.authservice.exception.EntityAlreadyExistsExcepti
 import team.anonyms.athletelink.authservice.exception.IncorrectPasswordException;
 import team.anonyms.athletelink.authservice.repository.UserCredentialsRepository;
 
+import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -54,6 +55,7 @@ public class UserCredentialsService {
                         dto.name(),
                         dto.surname(),
                         dto.birthdate(),
+                        LocalDate.now(),
                         dto.email(),
                         false,
                         false

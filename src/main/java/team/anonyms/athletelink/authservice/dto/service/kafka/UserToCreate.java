@@ -12,6 +12,7 @@ public record UserToCreate(
         String name,
         String surname,
         LocalDate birthdate,
+        LocalDate registrationDate,
         String email,
         Boolean isVerified,
         Boolean isBanned
