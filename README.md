@@ -74,4 +74,4 @@ Run the tests with `mvn test`.
 
 ## CI/CD
 
-[.gitlab-ci.yml](.gitlab-ci.yml) runs `mvn test` in merge requests and in `main`. In `main` it then builds the image `kekishev/athlete-link-auth-service:latest` and pushes it to Docker Hub. The manual `deploy-job` pulls that image on the server and recreates only `auth-service`. The job needs the GitLab variables `DOCKERHUB_LOGIN`, `DOCKERHUB_PASSWORD`, `SSH_REMOTE_HOST` and `SSH_PRIVATE_KEY` (see the [documentation repository](https://gitlab.com/team-anonyms/athelete-link/documentation#gitlab-cicd-variables)).
+[.gitlab-ci.yml](.gitlab-ci.yml) runs `mvn test` in merge requests and in `main`. In `main` it then builds the image `kekishev/athlete-link-auth-service:latest` and pushes it to Docker Hub. Then `deploy-job` runs automatically: it pulls that image on the server and recreates only `auth-service`. The job needs the GitLab variables `DOCKERHUB_LOGIN`, `DOCKERHUB_PASSWORD`, `SSH_REMOTE_HOST` and `SSH_PRIVATE_KEY` (see the [documentation repository](https://gitlab.com/team-anonyms/athelete-link/documentation#gitlab-cicd-variables)).
