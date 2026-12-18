@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import team.anonyms.athletelink.authservice.dto.service.kafka.UserToCreate;
 import team.anonyms.athletelink.authservice.dto.service.kafka.UserToDelete;
 import team.anonyms.athletelink.authservice.dto.service.kafka.UserToUpdate;
@@ -12,6 +13,10 @@ import team.anonyms.athletelink.authservice.entity.UserCredentials;
 import team.anonyms.athletelink.authservice.exception.AccessForbiddenException;
 import team.anonyms.athletelink.authservice.exception.EntityAlreadyExistsException;
 import team.anonyms.athletelink.authservice.exception.IncorrectPasswordException;
+import team.anonyms.athletelink.authservice.repository.BanRepository;
+import team.anonyms.athletelink.authservice.repository.EmailVerificationCodeRepository;
+import team.anonyms.athletelink.authservice.repository.JwtRefreshTokenRepository;
+import team.anonyms.athletelink.authservice.repository.PasswordResetCodeRepository;
 import team.anonyms.athletelink.authservice.repository.UserCredentialsRepository;
 
 import java.time.LocalDate;
@@ -23,6 +28,10 @@ public class UserCredentialsService {
     private final KafkaProducerService kafkaProducerService;
     private final BanService banService;
     private final UserCredentialsRepository userCredentialsRepository;
+    private final JwtRefreshTokenRepository jwtRefreshTokenRepository;
+    private final EmailVerificationCodeRepository emailVerificationCodeRepository;
+    private final PasswordResetCodeRepository passwordResetCodeRepository;
+    private final BanRepository banRepository;
 
     private final BCryptPasswordEncoder passwordEncoder;
 
@@ -126,12 +135,26 @@ public class UserCredentialsService {
         );
     }
 
+    /**
+     * Deletes the account together with the data that refers to it: refresh tokens, verification codes
+     * and the ban. Their tables reference user_credentials without ON DELETE CASCADE, so the database
+     * rejects the deletion of an account while any of them is left.
+     *
+     * @param userId id of the account to delete; nothing happens if there is no such account.
+     */
+    @Transactional
     public void deleteUser(UUID userId) {
-        if (!userCredentialsRepository.existsById(userId)) {
+        UserCredentials userCredentials = userCredentialsRepository.findById(userId).orElse(null);
+        if (userCredentials == null) {
             return;
         }
 
-        userCredentialsRepository.deleteById(userId);
+        jwtRefreshTokenRepository.deleteAllByUserCredentials(userCredentials);
+        emailVerificationCodeRepository.deleteByUserId(userId);
+        passwordResetCodeRepository.deleteByUserId(userId);
+        banRepository.deleteById(userId);
+        userCredentialsRepository.delete(userCredentials);
+
         kafkaProducerService.sendUserToDelete(new UserToDelete(userId));
     }
 }

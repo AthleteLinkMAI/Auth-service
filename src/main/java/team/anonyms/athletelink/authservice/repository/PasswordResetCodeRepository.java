@@ -16,6 +16,9 @@ public interface PasswordResetCodeRepository extends JpaRepository<PasswordReset
     Optional<PasswordResetCode> findByUserId(UUID userId);
 
     @Transactional
+    void deleteByUserId(UUID userId);
+
+    @Transactional
     @Modifying
     @Query("DELETE FROM PasswordResetCode vc WHERE vc.expiration < :now")
     void deleteAllByExpirationBefore(Instant now);
