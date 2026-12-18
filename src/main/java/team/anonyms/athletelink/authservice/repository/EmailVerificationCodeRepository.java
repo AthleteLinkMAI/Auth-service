@@ -16,6 +16,9 @@ public interface EmailVerificationCodeRepository extends JpaRepository<EmailCode
     Optional<EmailCode> findByUserId(UUID userId);
 
     @Transactional
+    void deleteByUserId(UUID userId);
+
+    @Transactional
     @Modifying
     @Query("DELETE FROM EmailCode vc WHERE vc.expiration < :now")
     void deleteAllByExpirationBefore(Instant now);
